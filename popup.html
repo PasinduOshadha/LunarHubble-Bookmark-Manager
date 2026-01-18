@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lunar Hubble</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a10 10 0 0 1 0 20"></path>
+            <path d="M12 2c-2.5 0-4.5 4.5-4.5 10s2 10 4.5 10"></path>
+          </svg>
+          <span class="logo-text">Lunar Hubble</span>
+        </div>
+        <button class="btn-icon" id="settingsBtn" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <!-- Search Bar -->
+      <div class="search-container">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search bookmarks & categories...">
+        <button class="search-clear" id="searchClear" style="display: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Categories -->
+    <div class="categories-section">
+      <div class="categories-header">
+        <h2 class="section-title">Categories</h2>
+        <button class="btn-add" id="addCategoryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          Add
+        </button>
+      </div>
+      <div class="categories-list" id="categoriesList">
+        <button class="category-chip active" data-id="all">
+          <span class="category-dot" style="background: linear-gradient(135deg, #6366f1, #8b5cf6)"></span>
+          All
+        </button>
+        <!-- Categories will be dynamically added here -->
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <!-- Loading State -->
+      <div class="loading-state" id="loadingState">
+        <div class="spinner"></div>
+        <p>Loading bookmarks...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <h3>No bookmarks yet</h3>
+        <p>Save your first bookmark to get started</p>
+      </div>
+
+      <!-- Config Warning -->
+      <div class="config-warning" id="configWarning" style="display: none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h3>Supabase Not Configured</h3>
+        <p>Please update <code>config.js</code> with your Supabase credentials. See <code>SUPABASE_SETUP.md</code> for instructions.</p>
+      </div>
+
+      <!-- Search Results -->
+      <div class="search-results" id="searchResults" style="display: none;">
+        <h3 class="results-title">Search Results</h3>
+        <div class="results-grid" id="resultsGrid"></div>
+      </div>
+
+      <!-- Bookmarks Grid -->
+      <div class="bookmarks-grid" id="bookmarksGrid">
+        <!-- Bookmark cards will be dynamically added here -->
+      </div>
+    </main>
+
+    <!-- Save Button (FAB) -->
+    <button class="fab" id="savePageBtn" title="Save Current Page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Category</h3>
+        <button class="btn-close" id="closeCategoryModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="categoryName">Category Name</label>
+          <input type="text" id="categoryName" placeholder="e.g., Work, Design, Reading">
+        </div>
+        <div class="form-group">
+          <label>Color</label>
+          <div class="color-picker" id="colorPicker">
+            <button class="color-option active" data-color="#6366f1" style="background: #6366f1"></button>
+            <button class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
+            <button class="color-option" data-color="#ec4899" style="background: #ec4899"></button>
+            <button class="color-option" data-color="#ef4444" style="background: #ef4444"></button>
+            <button class="color-option" data-color="#f97316" style="background: #f97316"></button>
+            <button class="color-option" data-color="#eab308" style="background: #eab308"></button>
+            <button class="color-option" data-color="#22c55e" style="background: #22c55e"></button>
+            <button class="color-option" data-color="#14b8a6" style="background: #14b8a6"></button>
+            <button class="color-option" data-color="#06b6d4" style="background: #06b6d4"></button>
+            <button class="color-option" data-color="#3b82f6" style="background: #3b82f6"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelCategory">Cancel</button>
+        <button class="btn btn-primary" id="saveCategory">Create Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Bookmark Modal -->
+  <div class="modal-overlay" id="bookmarkModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Save Bookmark</h3>
+        <button class="btn-close" id="closeBookmarkModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="bookmark-preview" id="bookmarkPreview">
+          <div class="preview-skeleton"></div>
+        </div>
+        <div class="form-group">
+          <label for="bookmarkTitle">Title</label>
+          <input type="text" id="bookmarkTitle" placeholder="Page title">
+        </div>
+        <div class="form-group">
+          <label for="bookmarkDescription">Description</label>
+          <textarea id="bookmarkDescription" rows="2" placeholder="Add a description..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="bookmarkCategory">Category</label>
+          <select id="bookmarkCategory">
+            <option value="">Select a category...</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelBookmark">Cancel</button>
+        <button class="btn btn-primary" id="saveBookmark">
+          <span class="btn-text">Save Bookmark</span>
+          <span class="btn-loading" style="display: none;">
+            <span class="spinner-small"></span>
+            Saving...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
