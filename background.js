@@ -1,5 +1,5 @@
 // Background Service Worker
-import { supabase, isConfigured } from './lib/supabase.js';
+import { isConfigured, getCategories, createCategory, deleteCategory, getBookmarks, createBookmark, deleteBookmark, search } from './lib/neon.js';
 
 // Handle messages from popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -18,25 +18,25 @@ async function handleMessage(request, sender) {
             return getPageInfo(request.tabId);
 
         case 'getCategories':
-            return supabase.getCategories();
+            return getCategories();
 
         case 'createCategory':
-            return supabase.createCategory(request.name, request.color);
+            return createCategory(request.name, request.color);
 
         case 'deleteCategory':
-            return supabase.deleteCategory(request.id);
+            return deleteCategory(request.id);
 
         case 'getBookmarks':
-            return supabase.getBookmarks(request.categoryId);
+            return getBookmarks(request.categoryId);
 
         case 'createBookmark':
-            return supabase.createBookmark(request.data);
+            return createBookmark(request.data);
 
         case 'deleteBookmark':
-            return supabase.deleteBookmark(request.id);
+            return deleteBookmark(request.id);
 
         case 'search':
-            return supabase.search(request.query);
+            return search(request.query);
 
         case 'isConfigured':
             return { configured: isConfigured() };
